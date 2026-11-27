@@ -22,6 +22,7 @@ export function AdminEventForm({ event }: { event?: EventItem }) {
       <label>Start time<input name="time" type="time" defaultValue={event?.timeValue ?? "18:00"} required /></label>
       <label>Ticket price (₹)<input name="price" type="number" min="0" max="1000000" step="1" defaultValue={event?.price ?? 0} required /></label>
       <label>Total seats<input name="totalSeats" type="number" min="1" max="100000" step="1" defaultValue={event?.totalSeats ?? 50} required /></label>
+      <label>Cancellation cutoff (hours before event)<input name="cancellationCutoffHours" type="number" min="0" max="8760" step="1" defaultValue={event?.cancellationCutoffHours ?? 24} required /></label>
     </div>
     {state.error && <p className="form-error" role="alert">{state.error}</p>}
     <div className="admin-form-actions"><Link className="button button-outline" href="/admin/events">Cancel</Link><button className="button button-dark" type="submit" disabled={pending}>{pending ? "Saving…" : isEdit ? "Save changes" : "Create event"}<span aria-hidden="true">↗</span></button></div>

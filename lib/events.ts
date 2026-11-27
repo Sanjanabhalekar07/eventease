@@ -15,6 +15,7 @@ export type EventItem = {
   imageUrl?: string;
   totalSeats?: number;
   availableSeats?: number;
+  cancellationCutoffHours?: number;
 };
 
 // Starter content for the discovery experience. Replace with database records

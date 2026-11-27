@@ -14,7 +14,7 @@ const styleByCategory: Record<string, { palette: string; icon: string }> = {
 };
 
 function presentEvent(event: {
-  _id: unknown; title: string; description?: string; category: string; date: Date; time?: string; location: string; price: number; imageUrl?: string; totalSeats?: number; availableSeats?: number;
+  _id: unknown; title: string; description?: string; category: string; date: Date; time?: string; location: string; price: number; imageUrl?: string; totalSeats?: number; availableSeats?: number; cancellationCutoffHours?: number;
 }): EventItem {
   const style = styleByCategory[event.category.toLowerCase()] ?? { palette: "violet", icon: "✳" };
   const timeValue = event.time ?? "18:00";
@@ -24,7 +24,7 @@ function presentEvent(event: {
     id: String(event._id), title: event.title, category: event.category,
     date: event.date.toISOString().slice(0, 10), time, timeValue, location: event.location,
     price: event.price, description: event.description, imageUrl: event.imageUrl,
-    totalSeats: event.totalSeats, availableSeats: event.availableSeats, ...style,
+    totalSeats: event.totalSeats, availableSeats: event.availableSeats, cancellationCutoffHours: event.cancellationCutoffHours, ...style,
   };
 }
 
@@ -33,7 +33,7 @@ export async function getUpcomingEvents(): Promise<EventItem[]> {
   if (!process.env.MONGODB_URI) return sampleEvents;
   await connectToDatabase();
   const documents = await Event.find({ date: { $gte: new Date() } })
-    .sort({ date: 1 }).limit(100).select("title description category date time location price imageUrl totalSeats availableSeats").lean();
+    .sort({ date: 1 }).limit(100).select("title description category date time location price imageUrl totalSeats availableSeats cancellationCutoffHours").lean();
   return documents.map(presentEvent);
 }
 
@@ -42,6 +42,6 @@ export async function getEventById(id: string): Promise<EventItem | null> {
   if (!process.env.MONGODB_URI) return sampleEvents.find((event) => event.id === id) ?? null;
   await connectToDatabase();
   if (!/^[a-f\d]{24}$/i.test(id)) return null;
-  const document = await Event.findById(id).select("title description category date time location price imageUrl totalSeats availableSeats").lean();
+  const document = await Event.findById(id).select("title description category date time location price imageUrl totalSeats availableSeats cancellationCutoffHours").lean();
   return document ? presentEvent(document) : null;
 }

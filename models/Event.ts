@@ -10,6 +10,7 @@ const eventSchema = new Schema({
   price: { type: Number, required: true, min: 0 },
   totalSeats: { type: Number, required: true, min: 1 },
   availableSeats: { type: Number, required: true, min: 0 },
+  cancellationCutoffHours: { type: Number, default: 24, min: 0, max: 8760 },
   imageUrl: { type: String, default: "" },
   createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   createdAt: { type: Date, default: Date.now },
