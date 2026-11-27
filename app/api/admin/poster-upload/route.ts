@@ -15,6 +15,8 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: "Sign in to upload an event poster." }, { status: 401 });
   if (user.role !== "admin") return Response.json({ error: "Only organizers can upload event posters." }, { status: 403 });
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 64 * 1024) return Response.json({ error: "Poster images must be 5 MB or smaller." }, { status: 413 });
 
   let file: FormDataEntryValue | null;
   try {
