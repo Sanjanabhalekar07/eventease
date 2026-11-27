@@ -9,6 +9,12 @@ export type EventItem = {
   palette: string;
   icon: string;
   featured?: boolean;
+  time?: string;
+  timeValue?: string;
+  description?: string;
+  imageUrl?: string;
+  totalSeats?: number;
+  availableSeats?: number;
 };
 
 // Starter content for the discovery experience. Replace with database records

@@ -42,4 +42,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 3. Set `AUTH_SECRET` to a private random string of at least 32 characters.
 4. Run `npm run dev`.
 
-When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, and profiles require a configured MongoDB database. New accounts are always created as regular users; organizer/admin tooling is a later project step.
+When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, profiles, and organizer tools require a configured MongoDB database. New accounts are always created as regular users.
+
+To use the organizer tools, register a normal account first, then change that account's `role` field to `admin` in MongoDB (for example, in MongoDB Compass). Admin event forms accept an image URL; direct poster uploads are not configured yet.

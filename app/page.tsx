@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { EventBrowser } from "@/components/event-browser";
 import { getUpcomingEvents } from "@/lib/event-queries";
 
-export default async function Home() {
+function HomeLoading() { return <div className="page-wrap loading-panel" aria-label="Loading events">Finding good things to do…</div>; }
+
+export default function Home() {
+  return <Suspense fallback={<HomeLoading />}><HomeContent /></Suspense>;
+}
+
+async function HomeContent() {
   const events = await getUpcomingEvents();
   return (
     <main>
