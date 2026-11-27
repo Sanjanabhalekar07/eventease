@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Local setup
+
+1. Copy `.env.example` to `.env.local`.
+2. Set `MONGODB_URI` to a MongoDB database. The default in the example is for a local MongoDB server.
+3. Set `AUTH_SECRET` to a private random string of at least 32 characters.
+4. Run `npm run dev`.
+
+When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, and profiles require a configured MongoDB database. New accounts are always created as regular users; organizer/admin tooling is a later project step.

@@ -1,0 +1,33 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { EventItem } from "@/lib/events";
+import { EventCard } from "@/components/event-card";
+
+const categories = ["All events", "Music", "Food & drink", "Arts", "Wellness", "Community", "Workshop"];
+
+export function EventBrowser({ compact = false, events }: { compact?: boolean; events: EventItem[] }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All events");
+  const [location, setLocation] = useState("");
+  const visibleEvents = useMemo(() => events.filter((event) => {
+    const text = `${event.title} ${event.category} ${event.location}`.toLowerCase();
+    return text.includes(query.toLowerCase()) && (category === "All events" || event.category === category) && event.location.toLowerCase().includes(location.toLowerCase());
+  }), [query, category, location]);
+
+  return (
+    <>
+      <div className="browse-controls">
+        <label className="search-field"><span aria-hidden="true">⌕</span><span className="sr-only">Search events</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, artists, places..." /></label>
+        <label className="location-field"><span aria-hidden="true">⌖</span><span className="sr-only">Filter by city</span><input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Any city" /></label>
+      </div>
+      <div className="category-tabs" aria-label="Filter by category">
+        {categories.map((item) => <button key={item} type="button" className={category === item ? "category-tab active" : "category-tab"} onClick={() => setCategory(item)}>{item}</button>)}
+      </div>
+      <div className={compact ? "event-grid compact-grid" : "event-grid"}>
+        {visibleEvents.slice(0, compact ? 3 : undefined).map((event) => <EventCard key={event.id} event={event} />)}
+      </div>
+      {visibleEvents.length === 0 && <p className="empty-state">No events match those filters. Try another search or city.</p>}
+    </>
+  );
+}
