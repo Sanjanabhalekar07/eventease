@@ -60,7 +60,7 @@ export async function bookTicketsAction(_previous: BookingActionState, formData:
     try {
       await sendBookingConfirmationEmail({
         to: user.email, name: user.name, eventTitle: result.confirmation.eventTitle,
-        eventDate: result.confirmation.eventDate.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
+        eventDate: result.confirmation.eventDate.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }),
         location: result.confirmation.location, tickets, totalPrice: formatPrice(result.confirmation.totalPrice), bookingCode: result.confirmation.bookingCode,
       });
     } catch {

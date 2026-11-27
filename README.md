@@ -38,10 +38,11 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Local setup
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `MONGODB_URI` to a MongoDB database. The default in the example is for a local MongoDB server.
+2. Set `MONGODB_URI` to a MongoDB replica set. Booking and cancellation use transactions; MongoDB Atlas is already configured as a replica set. For local MongoDB, configure and initiate a single-node replica set named `rs0` to match the example URI.
 3. Set `AUTH_SECRET` to a private random string of at least 32 characters.
-4. Run `npm run dev`.
+4. Optionally set `RESEND_API_KEY` and `BOOKING_EMAIL_FROM` to send booking confirmations through Resend. Without both values, bookings still work and email is skipped.
+5. Run `npm run dev`.
 
 When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, profiles, and organizer tools require a configured MongoDB database. New accounts are always created as regular users.
 
-To use the organizer tools, register a normal account first, then change that account's `role` field to `admin` in MongoDB (for example, in MongoDB Compass). Admin event forms accept an image URL; direct poster uploads are not configured yet.
+To use the organizer tools, register a normal account first, then change that account's `role` field to `admin` in MongoDB (for example, in MongoDB Compass). Admin event forms accept an image URL; direct poster uploads are not configured yet. The cancellation cutoff is set per event in hours before its start time.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { formatEventDate, formatPrice } from "@/lib/events";
+import { formatEventDate } from "@/lib/events";
 import { getEventById } from "@/lib/event-queries";
 import { getCurrentUser } from "@/lib/session";
 import { TicketBookingForm } from "@/components/ticket-booking-form";

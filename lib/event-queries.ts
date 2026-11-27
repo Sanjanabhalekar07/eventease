@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { events as sampleEvents, type EventItem } from "@/lib/events";
+import { eventDateInIndia } from "@/lib/events";
 import { connectToDatabase } from "@/lib/db";
 import Event from "@/models/Event";
 
@@ -22,7 +23,7 @@ function presentEvent(event: {
   const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(2000, 0, 1, Number(hour), Number(minute)));
   return {
     id: String(event._id), title: event.title, category: event.category,
-    date: event.date.toISOString().slice(0, 10), time, timeValue, location: event.location,
+    date: eventDateInIndia(event.date), time, timeValue, location: event.location,
     price: event.price, description: event.description, imageUrl: event.imageUrl,
     totalSeats: event.totalSeats, availableSeats: event.availableSeats, cancellationCutoffHours: event.cancellationCutoffHours, ...style,
   };

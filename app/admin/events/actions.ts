@@ -38,6 +38,7 @@ function readEvent(formData: FormData) {
   const parsedDate = new Date(year, month - 1, day);
   if (parsedDate.getFullYear() !== year || parsedDate.getMonth() !== month - 1 || parsedDate.getDate() !== day) return { error: "Choose a valid event date." };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: "Choose a valid start time." };
+  if (!Number.isInteger(price)) return { error: "Ticket price must be a whole amount in rupees." };
   if (!Number.isFinite(price) || price < 0 || price > 1000000) return { error: "Ticket price must be between ₹0 and ₹10,00,000." };
   if (!Number.isInteger(totalSeats) || totalSeats < 1 || totalSeats > 100000) return { error: "Total seats must be between 1 and 100,000." };
   if (!Number.isInteger(cancellationCutoffHours) || cancellationCutoffHours < 0 || cancellationCutoffHours > 8760) return { error: "Cancellation cutoff must be from 0 hours to one year." };
@@ -45,7 +46,7 @@ function readEvent(formData: FormData) {
     try { if (!["http:", "https:"].includes(new URL(imageUrl).protocol)) throw new Error(); }
     catch { return { error: "Poster URL must be a valid HTTP or HTTPS URL." }; }
   }
-  return { value: { title, description, category, location, date: new Date(`${date}T${time}:00`), time, price, totalSeats, cancellationCutoffHours, imageUrl } };
+  return { value: { title, description, category, location, date: new Date(`${date}T${time}:00+05:30`), time, price, totalSeats, cancellationCutoffHours, imageUrl } };
 }
 
 export async function createEventAction(_previous: EventFormState, formData: FormData): Promise<EventFormState> {

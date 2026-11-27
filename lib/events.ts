@@ -29,8 +29,15 @@ export const events: EventItem[] = [
   { id: "ceramic-social", title: "Clay & Chai Social", category: "Workshop", date: "2026-12-20", time: "11:00 AM", location: "Bangalore, Karnataka", price: 1200, palette: "yellow", icon: "◉" },
 ];
 
-export function formatEventDate(date: string) {
-  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${date}T12:00:00`));
+export function eventDateInIndia(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+export function formatEventDate(value: string | Date) {
+  const date = value instanceof Date ? value : new Date(`${value}T12:00:00+05:30`);
+  return new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
 export function formatPrice(price: number) {
