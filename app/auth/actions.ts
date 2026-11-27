@@ -8,6 +8,13 @@ import User from "@/models/User";
 
 export type AuthState = { error?: string };
 
+function configurationMessage(error: unknown) {
+  if (error instanceof Error && error.message.startsWith("Set MONGODB_URI")) return "Database setup is incomplete. Set MONGODB_URI in .env.local and restart the development server.";
+  if (error instanceof Error && error.message.startsWith("Set AUTH_SECRET")) return "Session setup is incomplete. Set AUTH_SECRET in .env.local and restart the development server.";
+  if (error && typeof error === "object" && "name" in error && ["MongooseServerSelectionError", "MongoServerSelectionError"].includes(String(error.name))) return "Could not connect to MongoDB. Check that the database is running and MONGODB_URI in .env.local is correct.";
+  return null;
+}
+
 export async function registerAction(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -22,6 +29,8 @@ export async function registerAction(_previous: AuthState, formData: FormData): 
     await setSession(String(user._id));
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === 11000) return { error: "An account with that email already exists." };
+    const message = configurationMessage(error);
+    if (message) return { error: message };
     throw error;
   }
   redirect("/profile");
@@ -32,10 +41,16 @@ export async function loginAction(_previous: AuthState, formData: FormData): Pro
   const password = String(formData.get("password") ?? "");
   if (!email || !password || email.length > 254 || password.length > 72) return { error: "Enter your email and password." };
 
-  await connectToDatabase();
-  const user = await User.findOne({ email }).select("+passwordHash");
-  if (!user || !(await compare(password, user.passwordHash))) return { error: "Email or password is incorrect." };
-  await setSession(String(user._id));
+  try {
+    await connectToDatabase();
+    const user = await User.findOne({ email }).select("+passwordHash");
+    if (!user || !(await compare(password, user.passwordHash))) return { error: "Email or password is incorrect." };
+    await setSession(String(user._id));
+  } catch (error) {
+    const message = configurationMessage(error);
+    if (message) return { error: message };
+    throw error;
+  }
   redirect("/profile");
 }
 
