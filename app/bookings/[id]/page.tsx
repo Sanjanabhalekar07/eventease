@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { connectToDatabase } from "@/lib/db";
@@ -12,6 +13,7 @@ export default function BookingDetailsPage({ params }: PageProps<"/bookings/[id]
 }
 
 async function BookingContent({ params }: PageProps<"/bookings/[id]">) {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login");
   const { id } = await params;

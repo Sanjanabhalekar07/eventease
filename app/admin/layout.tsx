@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { logoutAction } from "@/app/auth/actions";
@@ -9,6 +10,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 }
 
 async function AdminArea({ children }: { children: React.ReactNode }) {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login");
   if (user.role !== "admin") redirect("/profile");

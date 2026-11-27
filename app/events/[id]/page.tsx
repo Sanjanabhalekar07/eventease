@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { formatEventDate } from "@/lib/events";
 import { getEventById } from "@/lib/event-queries";
@@ -11,6 +12,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
 }
 
 async function EventDetails({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   const event = await getEventById(id);
   if (!event) notFound();
