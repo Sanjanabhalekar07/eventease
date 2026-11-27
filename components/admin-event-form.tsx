@@ -39,7 +39,7 @@ export function AdminEventForm({ event }: { event?: EventItem }) {
       <label>Category<input name="category" defaultValue={event?.category} placeholder="Music, Arts, Workshop…" maxLength={60} required /></label>
       <label className="form-wide">Description<textarea name="description" defaultValue={event?.description} minLength={10} maxLength={5000} rows={5} required /></label>
       <label>Location<input name="location" defaultValue={event?.location} placeholder="City, State" maxLength={180} required /></label>
-      <label>Poster image URL<input name="imageUrl" type="url" value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="Paste a URL or upload below" /></label>
+      <label>Poster image URL<input name="imageUrl" type="text" value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="Paste a URL or upload below" /></label>
       <label>Date<input name="date" type="date" defaultValue={event?.date} required /></label>
       <label>Start time<input name="time" type="time" defaultValue={event?.timeValue ?? "18:00"} required /></label>
       <label>Ticket price (₹)<input name="price" type="number" min="0" max="1000000" step="1" defaultValue={event?.price ?? 0} required /></label>

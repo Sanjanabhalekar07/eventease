@@ -43,8 +43,11 @@ function readEvent(formData: FormData) {
   if (!Number.isInteger(totalSeats) || totalSeats < 1 || totalSeats > 100000) return { error: "Total seats must be between 1 and 100,000." };
   if (!Number.isInteger(cancellationCutoffHours) || cancellationCutoffHours < 0 || cancellationCutoffHours > 8760) return { error: "Cancellation cutoff must be from 0 hours to one year." };
   if (imageUrl) {
-    try { if (!["http:", "https:"].includes(new URL(imageUrl).protocol)) throw new Error(); }
-    catch { return { error: "Poster URL must be a valid HTTP or HTTPS URL." }; }
+    const isLocalUpload = /^\/uploads\/[a-f\d-]{36}\.(?:jpg|png|webp|gif)$/i.test(imageUrl);
+    if (!isLocalUpload) {
+      try { if (!["http:", "https:"].includes(new URL(imageUrl).protocol)) throw new Error(); }
+      catch { return { error: "Poster URL must be a valid HTTP or HTTPS URL." }; }
+    }
   }
   return { value: { title, description, category, location, date: new Date(`${date}T${time}:00+05:30`), time, price, totalSeats, cancellationCutoffHours, imageUrl } };
 }

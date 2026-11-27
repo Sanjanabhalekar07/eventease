@@ -45,4 +45,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, profiles, and organizer tools require a configured MongoDB database. New accounts are always created as regular users.
 
-To use the organizer tools, register a normal account first, then change that account's `role` field to `admin` in MongoDB (for example, in MongoDB Compass). Admin event forms accept an image URL; direct poster uploads are not configured yet. The cancellation cutoff is set per event in hours before its start time.
+To use the organizer tools, register a normal account first, then change that account's `role` field to `admin` in MongoDB (for example, in MongoDB Compass). Admin event forms accept an image URL or an uploaded JPEG, PNG, WebP, or GIF up to 5 MB. Local uploads are stored under `public/uploads` and are ignored by Git; use durable object storage for deployments that don't preserve local files. The cancellation cutoff is set per event in hours before its start time.
