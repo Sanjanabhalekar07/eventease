@@ -56,7 +56,7 @@ export async function getCurrentUser() {
   try { userId = verifySessionToken(token); } catch { return null; }
   if (!userId) return null;
   await connectToDatabase();
-  const user = await User.findById(userId).select("name email role").lean();
+  const user = await User.findById(userId).select("name email role avatarUrl").lean();
   if (!user) return null;
-  return { id: String(user._id), name: user.name, email: user.email, role: user.role as "user" | "admin" };
+  return { id: String(user._id), name: user.name, email: user.email, role: user.role as "user" | "admin", avatarUrl: user.avatarUrl ?? "" };
 }
