@@ -1,10 +1,17 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import Event from "@/models/Event";
 import { formatEventDate, formatPrice } from "@/lib/events";
 import { DeleteEventButton } from "@/components/delete-event-button";
 
-export default async function AdminEventsPage() {
+export default function AdminEventsPage() {
+  return <Suspense fallback={<main className="page-wrap loading-panel">Loading organizer events...</main>}><AdminEventsList /></Suspense>;
+}
+
+async function AdminEventsList() {
+  await connection();
   await connectToDatabase();
   const events = await Event.find().sort({ date: -1 }).select("title category date price totalSeats availableSeats").lean();
   return <main className="page-wrap admin-content"><div className="admin-heading"><div><p className="eyebrow section-eyebrow">ORGANIZER DASHBOARD</p><h1>Your events</h1><p>Manage the details, availability, and attendees for your events.</p></div><Link className="button button-dark" href="/admin/events/new">Create an event <span aria-hidden="true">＋</span></Link></div>
