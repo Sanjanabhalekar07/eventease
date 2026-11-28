@@ -1,6 +1,5 @@
 "use server";
 
-import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { connectToDatabase } from "@/lib/db";
@@ -53,24 +52,25 @@ export async function renameCategoryAction(_previous: CategoryActionState, formD
   const parsed = readName(formData);
   if ("error" in parsed) return { error: parsed.error };
   await connectToDatabase();
-  const session = await mongoose.startSession();
+  const category = await Category.findById(id).select("name key");
+  if (!category) return { error: "That category could not be found." };
+  const duplicate = await Category.exists({ key: parsed.key, _id: { $ne: category._id } });
+  if (duplicate) return { error: "That category already exists." };
+
+  const previousName = category.name;
   try {
-    await session.withTransaction(async () => {
-      const category = await Category.findById(id).session(session);
-      if (!category) throw new Error("That category could not be found.");
-      const duplicate = await Category.exists({ key: parsed.key, _id: { $ne: category._id } }).session(session);
-      if (duplicate) throw new Error("That category already exists.");
-      await Event.updateMany({ category: category.name }, { $set: { category: parsed.name } }, { session });
-      category.name = parsed.name;
-      category.key = parsed.key;
-      await category.save({ session });
-    });
+    // Keep this compatible with standalone MongoDB instances, which do not support transactions.
+    // Update event references first, then the unique category record.
+    await Event.updateMany({ category: previousName }, { $set: { category: parsed.name } });
+    const update = await Category.updateOne(
+      { _id: category._id, key: category.key },
+      { $set: { name: parsed.name, key: parsed.key } },
+    );
+    if (update.matchedCount === 0) throw new Error("That category changed while you were editing it. Refresh and try again.");
   } catch (error) {
-    if (error instanceof Error && ["That category could not be found.", "That category already exists."].includes(error.message)) return { error: error.message };
+    if (error instanceof Error && error.message.startsWith("That category changed while")) return { error: error.message };
     if (error && typeof error === "object" && "code" in error && error.code === 11000) return { error: "That category already exists." };
     throw error;
-  } finally {
-    await session.endSession();
   }
   refreshCategoryPages();
   return { success: "Category updated." };
