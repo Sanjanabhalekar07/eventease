@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventBrowser } from "@/components/event-browser";
 import { SiteHeader } from "@/components/site-header";
@@ -12,6 +13,7 @@ export default function Home() {
 }
 
 async function HomeContent() {
+  await connection();
   const [events, user] = await Promise.all([getUpcomingEvents(), getCurrentUser()]);
   return (
     <main>
