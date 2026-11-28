@@ -7,7 +7,7 @@ import type { EventItem } from "@/lib/events";
 
 const initialState: EventFormState = {};
 
-export function AdminEventForm({ event }: { event?: EventItem }) {
+export function AdminEventForm({ event, categories }: { event?: EventItem; categories: string[] }) {
   const isEdit = Boolean(event);
   const [state, formAction, pending] = useActionState(isEdit ? updateEventAction : createEventAction, initialState);
   const [posterUrl, setPosterUrl] = useState(event?.imageUrl ?? "");
@@ -36,7 +36,7 @@ export function AdminEventForm({ event }: { event?: EventItem }) {
     {event && <input type="hidden" name="eventId" value={event.id} />}
     <div className="admin-form-grid">
       <label>Event title<input name="title" defaultValue={event?.title} minLength={3} maxLength={140} required /></label>
-      <label>Category<input name="category" defaultValue={event?.category} placeholder="Music, Arts, Workshop…" maxLength={60} required /></label>
+      <label>Category<select name="category" defaultValue={event?.category ?? ""} required><option value="" disabled>Select a category</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
       <label className="form-wide">Description<textarea name="description" defaultValue={event?.description} minLength={10} maxLength={5000} rows={5} required /></label>
       <label>Location<input name="location" defaultValue={event?.location} placeholder="City, State" maxLength={180} required /></label>
       <label>Poster image URL<input name="imageUrl" type="text" value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="Paste a URL or upload below" /></label>
@@ -46,6 +46,7 @@ export function AdminEventForm({ event }: { event?: EventItem }) {
       <label>Total seats<input name="totalSeats" type="number" min="1" max="100000" step="1" defaultValue={event?.totalSeats ?? 50} required /></label>
       <label>Cancellation cutoff (hours before event)<input name="cancellationCutoffHours" type="number" min="0" max="8760" step="1" defaultValue={event?.cancellationCutoffHours ?? 24} required /></label>
     </div>
+    <p className="category-form-hint">Need a different option? <Link href="/admin/categories">Manage categories</Link>.</p>
     <label className="poster-upload-label">Or upload a poster<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => void uploadPoster(e.target.files?.[0])} /><small>JPEG, PNG, WebP, or GIF · up to 5 MB</small></label>
     {uploading && <p className="upload-status" role="status">Uploading poster…</p>}
     {uploadError && <p className="form-error" role="alert">{uploadError}</p>}

@@ -6,6 +6,8 @@ import { connectToDatabase } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import Event from "@/models/Event";
 import Booking from "@/models/Booking";
+import Category from "@/models/Category";
+import { categoryKey } from "@/lib/categories";
 
 export type EventFormState = { error?: string };
 
@@ -57,7 +59,9 @@ export async function createEventAction(_previous: EventFormState, formData: For
   const parsed = readEvent(formData);
   if ("error" in parsed) return { error: parsed.error };
   await connectToDatabase();
-  await Event.create({ ...parsed.value, availableSeats: parsed.value.totalSeats, createdBy: admin.id });
+  const category = await Category.findOne({ key: categoryKey(parsed.value.category) }).select("name").lean();
+  if (!category) return { error: "Choose a category from the category manager." };
+  await Event.create({ ...parsed.value, category: category.name, availableSeats: parsed.value.totalSeats, createdBy: admin.id });
   revalidatePath("/"); revalidatePath("/events"); revalidatePath("/admin/events");
   redirect("/admin/events");
 }
@@ -69,11 +73,13 @@ export async function updateEventAction(_previous: EventFormState, formData: For
   const parsed = readEvent(formData);
   if ("error" in parsed) return { error: parsed.error };
   await connectToDatabase();
+  const category = await Category.findOne({ key: categoryKey(parsed.value.category) }).select("name").lean();
+  if (!category) return { error: "Choose a category from the category manager." };
   const event = await Event.findById(id);
   if (!event) return { error: "That event could not be found." };
   const sold = event.totalSeats - event.availableSeats;
   if (parsed.value.totalSeats < sold) return { error: `At least ${sold} seats are already sold. Total capacity cannot be lower than that.` };
-  Object.assign(event, parsed.value, { availableSeats: parsed.value.totalSeats - sold });
+  Object.assign(event, parsed.value, { category: category.name, availableSeats: parsed.value.totalSeats - sold });
   await event.save();
   revalidatePath("/"); revalidatePath("/events"); revalidatePath(`/events/${id}`); revalidatePath("/admin/events");
   redirect("/admin/events");
