@@ -40,8 +40,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 1. Copy `.env.example` to `.env.local`.
 2. Set `MONGODB_URI` to a MongoDB replica set. Booking and cancellation use transactions; MongoDB Atlas is already configured as a replica set. For local MongoDB, configure and initiate a single-node replica set named `rs0` to match the example URI.
 3. Set `AUTH_SECRET` to a private random string of at least 32 characters.
-4. Optionally set `RESEND_API_KEY` and `BOOKING_EMAIL_FROM` to send booking confirmations through Resend. Without both values, bookings still work and email is skipped.
-5. Run `npm run dev`.
+4. Optionally set `RESEND_API_KEY` and `BOOKING_EMAIL_FROM` to send booking confirmations through Resend. Without both values, email is skipped. Set `APP_URL` to the site's base URL for direct links in waitlist emails.
+5. To enable paid tickets, set Razorpay test credentials in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, and configure `RAZORPAY_WEBHOOK_SECRET`. Register the `/api/payments/webhook` endpoint with Razorpay for `payment.captured` events. Use test mode until the full checkout and refund flow has been verified.
+6. Run `npm run dev`.
 
 When `MONGODB_URI` is unset, event discovery uses sample events. Registration, login, profiles, and organizer tools require a configured MongoDB database. New accounts are always created as regular users.
 
@@ -49,4 +50,4 @@ To use the organizer tools, register a normal account first, then change that ac
 
 ## Optional booking features
 
-Confirmed booking pages show a locally generated QR code for the booking code. When an event sells out, signed-in users can join its waitlist, see or leave their entries from the profile, and organizers can view the ordered queue on the event bookings page. When email settings are configured, the oldest eligible waitlist member receives an email when seats reopen. The email does not reserve seats; booking remains first come, first served. Set `APP_URL` to the site's base URL to include a direct event link in the email.
+Confirmed booking pages show a locally generated QR code for the booking code. Paid tickets use Razorpay Checkout when credentials are configured; captured payments are verified on the server before seats are reduced and bookings are created. If inventory runs out during checkout, the payment is refunded. When an event sells out, signed-in users can join its waitlist, see or leave their entries from the profile, and organizers can view the ordered queue on the event bookings page. When email settings are configured, the oldest eligible waitlist member receives an email when seats reopen. The email does not reserve seats; booking remains first come, first served. Set `APP_URL` to the site's base URL to include a direct event link in the email.

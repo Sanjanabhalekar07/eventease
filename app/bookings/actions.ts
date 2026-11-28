@@ -41,6 +41,7 @@ export async function bookTicketsAction(_previous: BookingActionState, formData:
         if (!current || current.date <= new Date()) throw new BookingRuleError("Ticket sales for this event have closed.");
         throw new BookingRuleError(`Only ${current.availableSeats} tickets are available right now.`);
       }
+      if (event.price > 0) throw new BookingRuleError("Paid tickets must be completed through online checkout.");
       const bookingCode = randomBytes(6).toString("hex").toUpperCase();
       const [booking] = await Booking.create([{
         eventId: event._id, userId: user.id, tickets, totalPrice: event.price * tickets,

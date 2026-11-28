@@ -6,6 +6,7 @@ const bookingSchema = new Schema({
   tickets: { type: Number, required: true, min: 1 },
   totalPrice: { type: Number, required: true, min: 0 },
   bookingCode: { type: String, required: true, unique: true },
+  paymentId: { type: String, unique: true, sparse: true },
   status: { type: String, enum: ["confirmed", "cancelled"], default: "confirmed", required: true },
   createdAt: { type: Date, default: Date.now },
 }, { versionKey: false });
