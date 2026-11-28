@@ -78,3 +78,31 @@
 .account-card{margin-block:auto}
 @media(max-width:900px){.site-header{gap:18px}.site-navigation{gap:15px;font-size:11px}.site-account{gap:13px;font-size:11px}.site-header-admin .site-navigation{gap:12px}}
 @media(max-width:620px){.site-header{width:calc(100% - 36px);min-height:68px;grid-template-columns:auto 1fr auto;gap:10px}.site-header .brand{font-size:17px}.site-header .brand-mark{width:25px;height:25px;margin-right:6px}.site-navigation{justify-content:flex-start;gap:12px;font-size:10px}.site-navigation a:first-child{display:none}.site-account{gap:10px;font-size:10px}.site-account .button{min-height:34px;padding:0 10px;gap:6px;font-size:10px}.site-account .text-button{font-size:10px}.site-header-admin .site-navigation{gap:9px}.site-header-admin .site-navigation a{font-size:9px}.account-page{padding:0 18px 24px}.account-page>.site-header{width:100%}.account-card{margin-block:30px auto}}
+
+/* Profile page and menu refinement */
+.site-header.page-wrap{display:flex;justify-content:space-between;align-items:center;gap:26px;padding-block:12px}
+.site-header .brand{flex:0 0 auto;color:var(--ink);font-size:20px;white-space:nowrap}
+.site-navigation{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;border:1px solid #e8e5dd;border-radius:999px;background:#fffdf9}
+.site-navigation a{padding:10px 16px;border-radius:999px;color:#62635d;font-size:12px;line-height:1}
+.site-navigation a:hover{background:#f2efe7;color:var(--ink)}
+.site-account{flex:0 0 auto;gap:12px}
+.site-account .site-profile-link{padding:10px 15px;border:1px solid #dedbd2;border-radius:3px;background:#fff;font-size:11px}
+.site-account .text-button{padding:10px 13px;border:1px solid transparent;border-radius:3px;color:#62635d;font-size:11px}
+.site-account .text-button:hover{border-color:#e8e5dd;background:#fffdf9;color:var(--ink)}
+.site-header-admin .site-navigation{justify-content:center}
+.profile-content.page-wrap{width:min(1080px,calc(100% - 80px));padding-top:48px}
+.profile-content>.eyebrow{margin:0 0 14px}
+.profile-heading{min-height:130px;margin:0;padding:24px 28px;border:1px solid var(--line);background:linear-gradient(115deg,#fff 0%,#f7f4ec 100%)}
+.profile-heading h1{font-size:clamp(42px,5vw,58px)}
+.profile-avatar{width:76px;height:76px;flex-basis:76px}
+.profile-settings{margin:12px 0 0 28px}
+.profile-settings>summary{display:flex;align-items:center;gap:8px;padding:9px 0}
+.profile-settings>summary::marker{color:var(--orange)}
+.profile-bookings-heading{margin-top:45px;padding-bottom:16px}
+.profile-bookings-heading h2{font-size:32px}
+.profile-bookings-heading .text-link{padding:10px 14px;border:1px solid #dedbd2;border-radius:3px;background:#fff}
+.profile-empty{max-width:780px;margin-top:24px;padding:38px 42px;background:linear-gradient(125deg,#fff 0%,#faf8f2 100%)}
+.profile-empty .button{gap:14px}
+.profile-waitlist{max-width:780px;margin-top:26px}
+@media(max-width:900px){.site-header.page-wrap{gap:14px}.site-navigation a{padding:10px 11px;font-size:11px}.profile-content.page-wrap{width:calc(100% - 56px)}}
+@media(max-width:620px){.site-header.page-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 10px;padding-block:10px}.site-header .brand{font-size:17px}.site-navigation{order:3;flex:1 0 100%;justify-content:flex-start;padding:3px}.site-navigation a{padding:9px 13px;font-size:11px}.site-navigation a:first-child{display:inline-flex}.site-account{margin-left:auto;gap:7px}.site-account .site-profile-link,.site-account .text-button{padding:8px 9px;font-size:10px}.site-account .button{min-height:34px}.site-header-admin .site-navigation{order:3;overflow:auto;justify-content:flex-start}.site-header-admin .site-navigation a:first-child{display:none}.profile-content.page-wrap{width:calc(100% - 36px);padding-top:32px}.profile-heading{min-height:105px;gap:13px;padding:18px 15px}.profile-avatar{width:58px;height:58px;flex-basis:58px}.profile-content h1{font-size:39px;letter-spacing:-1.3px}.profile-email{font-size:11px;overflow-wrap:anywhere}.profile-settings{margin-left:15px}.profile-bookings-heading{align-items:flex-start}.profile-bookings-heading h2{font-size:27px}.profile-bookings-heading>.text-link{font-size:10px;white-space:nowrap}.profile-empty{margin-top:18px;padding:28px 22px}.profile-empty h2{font-size:25px}.profile-waitlist{padding:16px}}
