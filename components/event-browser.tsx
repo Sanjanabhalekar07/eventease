@@ -4,17 +4,16 @@ import { useMemo, useState } from "react";
 import type { EventItem } from "@/lib/events";
 import { EventCard } from "@/components/event-card";
 
-const categories = ["All events", "Music", "Food & drink", "Arts", "Wellness", "Community", "Workshop"];
-
 export function EventBrowser({ compact = false, events }: { compact?: boolean; events: EventItem[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All events");
   const [location, setLocation] = useState("");
   const [fromDate, setFromDate] = useState("");
+  const categories = useMemo(() => ["All events", ...Array.from(new Set(events.map((event) => event.category))).sort((a, b) => a.localeCompare(b))], [events]);
   const visibleEvents = useMemo(() => events.filter((event) => {
-    const text = `${event.title} ${event.category} ${event.location}`.toLowerCase();
-    return text.includes(query.toLowerCase()) && (category === "All events" || event.category === category) && event.location.toLowerCase().includes(location.toLowerCase()) && (!fromDate || event.date >= fromDate);
-  }), [query, category, location, fromDate]);
+    const text = `${event.title} ${event.description ?? ""} ${event.category} ${event.location}`.normalize("NFKC").toLocaleLowerCase();
+    return text.includes(query.normalize("NFKC").toLocaleLowerCase()) && (category === "All events" || event.category === category) && event.location.normalize("NFKC").toLocaleLowerCase().includes(location.normalize("NFKC").toLocaleLowerCase()) && (!fromDate || event.date >= fromDate);
+  }), [events, query, category, location, fromDate]);
 
   return (
     <>

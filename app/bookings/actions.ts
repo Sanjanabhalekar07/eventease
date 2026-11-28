@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { connectToDatabase } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { sendBookingConfirmationEmail } from "@/lib/email";
+import { sendBookingConfirmationEmail, sendWaitlistAvailabilityEmail } from "@/lib/email";
 import { formatPrice } from "@/lib/events";
 import Event from "@/models/Event";
 import Booking from "@/models/Booking";
+import WaitlistEntry from "@/models/WaitlistEntry";
 
 export type BookingActionState = { error?: string };
 class BookingRuleError extends Error {}
@@ -45,6 +46,7 @@ export async function bookTicketsAction(_previous: BookingActionState, formData:
         eventId: event._id, userId: user.id, tickets, totalPrice: event.price * tickets,
         bookingCode, status: "confirmed",
       }], { session });
+      await WaitlistEntry.updateOne({ eventId: event._id, userId: user.id, status: "waiting" }, { $set: { status: "left" } }, { session });
       result.bookingId = String(booking._id);
       result.confirmation = { eventTitle: event.title, eventDate: event.date, location: event.location, totalPrice: booking.totalPrice, bookingCode };
     });
@@ -79,6 +81,7 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
 
   await connectToDatabase();
   const session = await mongoose.startSession();
+  let reopenedEventId = "";
   try {
     await session.withTransaction(async () => {
       const booking = await Booking.findOne({ _id: bookingId, userId: user.id, status: "confirmed" }).session(session);
@@ -91,6 +94,7 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
       await booking.save({ session });
       const result = await Event.updateOne({ _id: event._id }, { $inc: { availableSeats: booking.tickets } }, { session });
       if (result.matchedCount !== 1) throw new BookingRuleError("The event for this booking could not be found.");
+      reopenedEventId = String(event._id);
     });
   } catch (error) {
     if (error instanceof BookingRuleError) return { error: error.message };
@@ -99,6 +103,27 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
     await session.endSession();
   }
 
-  revalidatePath("/profile"); revalidatePath(`/bookings/${bookingId}`); revalidatePath("/events"); revalidatePath("/admin/events");
+  if (reopenedEventId) {
+    try {
+      const event = await Event.findById(reopenedEventId).select("title date location availableSeats").lean();
+      if (event && event.availableSeats > 0) {
+        const entry = await WaitlistEntry.findOne({ eventId: reopenedEventId, status: "waiting", tickets: { $lte: event.availableSeats }, notifiedAt: { $exists: false } })
+          .sort({ createdAt: 1 }).populate("userId", "name email").lean();
+        const attendee = entry?.userId as unknown as { name?: string; email?: string } | null;
+        if (entry && attendee?.email) {
+          const sent = await sendWaitlistAvailabilityEmail({
+            to: attendee.email, name: attendee.name ?? "there", eventTitle: event.title,
+            eventDate: event.date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }),
+            location: event.location, eventId: reopenedEventId, availableSeats: event.availableSeats,
+          });
+          if (sent) await WaitlistEntry.updateOne({ _id: entry._id, notifiedAt: { $exists: false } }, { $set: { notifiedAt: new Date() } });
+        }
+      }
+    } catch {
+      console.error("Waitlist availability email could not be delivered.");
+    }
+  }
+
+  revalidatePath("/profile"); revalidatePath(`/bookings/${bookingId}`); revalidatePath("/events"); revalidatePath("/admin/events"); revalidatePath(`/admin/events/${reopenedEventId}/bookings`);
   redirect(`/bookings/${bookingId}`);
 }

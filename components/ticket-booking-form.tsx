@@ -3,21 +3,22 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { bookTicketsAction, type BookingActionState } from "@/app/bookings/actions";
+import { WaitlistForm } from "@/components/waitlist-form";
 import type { EventItem } from "@/lib/events";
 import { formatPrice } from "@/lib/events";
 
 const initialState: BookingActionState = {};
 
-export function TicketBookingForm({ event, signedIn }: { event: EventItem; signedIn: boolean }) {
+export function TicketBookingForm({ event, signedIn, alreadyWaiting = false, availabilityNotified = false }: { event: EventItem; signedIn: boolean; alreadyWaiting?: boolean; availabilityNotified?: boolean }) {
   const [state, formAction, pending] = useActionState(bookTicketsAction, initialState);
   const seats = event.availableSeats ?? 8;
-  if (!signedIn) return <div className="booking-panel"><div><span className="panel-label">TICKETS FROM</span><strong>{formatPrice(event.price)}</strong><small>per person</small></div><Link className="button button-dark" href="/auth/login">Log in to book <span aria-hidden="true">↗</span></Link></div>;
-  if (seats < 1) return <div className="booking-panel"><div><span className="panel-label">TICKETS</span><strong>Sold out</strong><small>There are no seats left for this event.</small></div></div>;
+  if (seats < 1) return signedIn ? <WaitlistForm eventId={event.id} alreadyWaiting={alreadyWaiting} availabilityNotified={availabilityNotified} /> : <div className="booking-panel"><div><span className="panel-label">TICKETS</span><strong>Sold out</strong><small>Sign in to join the waitlist.</small></div><Link className="button button-dark" href="/auth/login">Log in to join</Link></div>;
+  if (!signedIn) return <div className="booking-panel"><div><span className="panel-label">TICKETS FROM</span><strong>{formatPrice(event.price)}</strong><small>per person</small></div><Link className="button button-dark" href="/auth/login">Log in to book</Link></div>;
   return <form className="ticket-booking-form" action={formAction}>
     <input type="hidden" name="eventId" value={event.id} />
     <label>Tickets<select name="tickets" defaultValue="1">{Array.from({ length: Math.min(8, seats) }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "ticket" : "tickets"}</option>)}</select></label>
     <div><span className="panel-label">PRICE PER TICKET</span><strong>{formatPrice(event.price)}</strong></div>
-    <button className="button button-dark" type="submit" disabled={pending}>{pending ? "Booking…" : "Book tickets"}<span aria-hidden="true">↗</span></button>
+    <button className="button button-dark" type="submit" disabled={pending}>{pending ? "Booking..." : "Book tickets"}</button>
     {state.error && <p className="form-error" role="alert">{state.error}</p>}
   </form>;
 }
