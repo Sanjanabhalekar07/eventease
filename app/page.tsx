@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventBrowser } from "@/components/event-browser";
+import { SiteHeader } from "@/components/site-header";
 import { getUpcomingEvents } from "@/lib/event-queries";
+import { getCurrentUser } from "@/lib/session";
 
 function HomeLoading() { return <div className="page-wrap loading-panel" aria-label="Loading events">Finding good things to do…</div>; }
 
@@ -10,15 +12,11 @@ export default function Home() {
 }
 
 async function HomeContent() {
-  const events = await getUpcomingEvents();
+  const [events, user] = await Promise.all([getUpcomingEvents(), getCurrentUser()]);
   return (
     <main>
       <section className="hero">
-        <div className="hero-nav page-wrap">
-          <Link className="brand" href="/" aria-label="Eventease home"><span className="brand-mark">e</span> eventease<span className="brand-dot">.</span></Link>
-          <nav className="main-nav" aria-label="Main navigation"><Link className="nav-active" href="/events">Discover</Link><a href="#how-it-works">How it works</a><a href="#about">About</a></nav>
-          <div className="nav-actions"><Link className="login-link" href="/auth/login">Log in</Link><Link className="button button-dark button-small" href="/auth/register">Get started <span aria-hidden="true">↗</span></Link></div>
-        </div>
+        <SiteHeader user={user} variant="hero" />
         <div className="hero-content page-wrap">
           <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-dot" /> MAKE ROOM FOR A GOOD TIME</p><h1>Your next<br />favorite <span>thing.</span></h1><p className="hero-subtitle">Good things happen when you get out there. Find the little moments and big nights worth showing up for.</p><Link className="button button-dark hero-cta" href="#discover">Find your people <span aria-hidden="true">↗</span></Link><div className="social-proof"><div className="avatar-stack"><span>R</span><span>M</span><span>A</span><span>K</span></div><p><strong>12k+</strong> people found their thing<br />with Eventease</p></div></div>
           <div className="hero-art" aria-label="Abstract illustration of friends at a live music event" role="img"><div className="sun-disc"/><div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/><div className="hero-caption"><span className="caption-dot"/><span>GO WHERE THE GOOD IS</span><span className="caption-line"/></div><div className="hero-sticker">Good<br />things<br /><i>happen.</i></div><div className="hero-person person-one"><i/><b/></div><div className="hero-person person-two"><i/><b/></div><div className="hero-person person-three"><i/><b/></div><div className="hero-ground"/></div>

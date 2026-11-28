@@ -60,3 +60,21 @@
 .category-add-form>.form-error,.category-add-form>.form-success{margin:0}
 @media(max-width:760px){.category-add-form{grid-template-columns:1fr 1fr;align-items:end}.category-add-copy{grid-column:1/-1}.category-add-form>.button{width:100%}}
 @media(max-width:520px){.category-manager{gap:17px;margin-top:22px}.category-add-form{grid-template-columns:1fr;padding:18px}.category-add-copy{grid-column:auto}.category-add-form>.button{width:100%}.category-library-heading{padding:14px 15px}.category-row{grid-template-columns:1fr auto;gap:8px;padding:13px 12px}.category-rename-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.category-rename-form label{grid-column:1/-1;min-width:0}.category-event-count{min-width:0;justify-content:flex-start}.category-delete-form{grid-column:2;grid-row:1;align-self:start}.category-delete-form .table-action{padding:7px 6px}.category-row .button{min-height:36px;padding:0 12px}}
+
+/* Shared account aware site header */
+.site-header{width:min(1200px,calc(100% - 80px));min-height:76px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:30px;margin-inline:auto;border-bottom:1px solid var(--line)}
+.site-header-hero{min-height:82px;border-color:rgba(34,35,31,.1)}
+.site-navigation{display:flex;align-items:center;justify-content:center;gap:25px;color:#62635d;font-size:12px}
+.site-navigation a{padding:10px 0;white-space:nowrap;transition:color .15s}
+.site-navigation a:hover,.site-profile-link:hover{color:var(--orange)}
+.site-account{display:flex;align-items:center;justify-content:flex-end;gap:19px;font-size:12px;white-space:nowrap}
+.site-account form{margin:0}
+.site-account .text-button{padding:8px 0;font-size:12px}
+.site-profile-link{font-weight:700;color:#42594e}
+.site-header-admin .site-navigation{justify-content:flex-start;gap:20px}
+.site-header-admin .site-account{margin-left:auto}
+.account-page{justify-content:flex-start}
+.account-page>.site-header{flex:0 0 auto}
+.account-card{margin-block:auto}
+@media(max-width:900px){.site-header{gap:18px}.site-navigation{gap:15px;font-size:11px}.site-account{gap:13px;font-size:11px}.site-header-admin .site-navigation{gap:12px}}
+@media(max-width:620px){.site-header{width:calc(100% - 36px);min-height:68px;grid-template-columns:auto 1fr auto;gap:10px}.site-header .brand{font-size:17px}.site-header .brand-mark{width:25px;height:25px;margin-right:6px}.site-navigation{justify-content:flex-start;gap:12px;font-size:10px}.site-navigation a:first-child{display:none}.site-account{gap:10px;font-size:10px}.site-account .button{min-height:34px;padding:0 10px;gap:6px;font-size:10px}.site-account .text-button{font-size:10px}.site-header-admin .site-navigation{gap:9px}.site-header-admin .site-navigation a{font-size:9px}.account-page{padding:0 18px 24px}.account-page>.site-header{width:100%}.account-card{margin-block:30px auto}}

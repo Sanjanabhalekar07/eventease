@@ -6,7 +6,7 @@ import { connectToDatabase } from "@/lib/db";
 import { clearSession, setSession } from "@/lib/session";
 import User from "@/models/User";
 
-export type AuthState = { error?: string };
+export type AuthState = { error?: string; success?: boolean };
 
 function configurationMessage(error: unknown) {
   if (error instanceof Error && error.message.startsWith("Set MONGODB_URI")) return "Database setup is incomplete. Set MONGODB_URI in .env.local and restart the development server.";
@@ -33,7 +33,7 @@ export async function registerAction(_previous: AuthState, formData: FormData): 
     if (message) return { error: message };
     throw error;
   }
-  redirect("/profile");
+  return { success: true };
 }
 
 export async function loginAction(_previous: AuthState, formData: FormData): Promise<AuthState> {
@@ -51,7 +51,7 @@ export async function loginAction(_previous: AuthState, formData: FormData): Pro
     if (message) return { error: message };
     throw error;
   }
-  redirect("/profile");
+  return { success: true };
 }
 
 export async function logoutAction() {

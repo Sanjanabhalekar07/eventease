@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { loginAction, registerAction, type AuthState } from "@/app/auth/actions";
 
 const initialState: AuthState = {};
@@ -9,6 +9,9 @@ const initialState: AuthState = {};
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
   const [state, formAction, pending] = useActionState(isLogin ? loginAction : registerAction, initialState);
+  useEffect(() => {
+    if (state.success) window.location.assign("/profile");
+  }, [state.success]);
   return <form className="account-form" action={formAction}>
     {!isLogin && <label>Name<input autoComplete="name" name="name" minLength={2} maxLength={80} required /></label>}
     <label>Email<input type="email" autoComplete="email" name="email" maxLength={254} required /></label>
