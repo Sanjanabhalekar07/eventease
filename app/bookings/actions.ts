@@ -11,8 +11,9 @@ import { formatPrice } from "@/lib/events";
 import Event from "@/models/Event";
 import Booking from "@/models/Booking";
 import WaitlistEntry from "@/models/WaitlistEntry";
+import { refundCapturedBooking } from "@/lib/payments";
 
-export type BookingActionState = { error?: string };
+export type BookingActionState = { error?: string; refundPending?: boolean };
 class BookingRuleError extends Error {}
 
 export async function bookTicketsAction(_previous: BookingActionState, formData: FormData): Promise<BookingActionState> {
@@ -85,13 +86,18 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
   let reopenedEventId = "";
   try {
     await session.withTransaction(async () => {
-      const booking = await Booking.findOne({ _id: bookingId, userId: user.id, status: "confirmed" }).session(session);
+      const booking = await Booking.findOne({ _id: bookingId, userId: user.id }).session(session);
       if (!booking) throw new BookingRuleError("This booking is already cancelled or could not be found.");
+      if (booking.status === "cancelled") {
+        if (booking.refundStatus === "pending" && booking.paymentId) return;
+        throw new BookingRuleError("This booking has already been cancelled.");
+      }
       const event = await Event.findById(booking.eventId).session(session);
       if (!event) throw new BookingRuleError("The event for this booking could not be found.");
       const cancellationDeadline = event.date.getTime() - (event.cancellationCutoffHours ?? 24) * 60 * 60 * 1000;
       if (Date.now() >= cancellationDeadline) throw new BookingRuleError("The cancellation window for this event has closed.");
       booking.status = "cancelled";
+      if (booking.paymentId) booking.refundStatus = "pending";
       await booking.save({ session });
       const result = await Event.updateOne({ _id: event._id }, { $inc: { availableSeats: booking.tickets } }, { session });
       if (result.matchedCount !== 1) throw new BookingRuleError("The event for this booking could not be found.");
@@ -102,6 +108,18 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
     throw error;
   } finally {
     await session.endSession();
+  }
+
+  let refundFailed = false;
+  const refundBooking = await Booking.findOne({ _id: bookingId, userId: user.id, status: "cancelled", refundStatus: "pending" }).select("paymentId totalPrice").lean();
+  if (refundBooking?.paymentId) {
+    try {
+      await refundCapturedBooking(refundBooking.paymentId, Math.round(refundBooking.totalPrice * 100), bookingId);
+      await Booking.updateOne({ _id: bookingId, userId: user.id, status: "cancelled", refundStatus: "pending" }, { $set: { refundStatus: "submitted" } });
+    } catch (error) {
+      refundFailed = true;
+      console.error("Booking refund needs reconciliation.", error instanceof Error ? error.message : "Unknown refund error.");
+    }
   }
 
   if (reopenedEventId) {
@@ -126,5 +144,6 @@ export async function cancelBookingAction(_previous: BookingActionState, formDat
   }
 
   revalidatePath("/profile"); revalidatePath(`/bookings/${bookingId}`); revalidatePath("/events"); revalidatePath("/admin/events"); revalidatePath(`/admin/events/${reopenedEventId}/bookings`);
+  if (refundFailed) return { error: "The booking is cancelled and the tickets are released, but the refund is still pending. Try again here shortly.", refundPending: true };
   redirect(`/bookings/${bookingId}`);
 }

@@ -42,17 +42,30 @@ function createSignature(payload: string, secret: string) {
 
 class SeatsUnavailableError extends Error {}
 
-async function refundPayment(paymentId: string, amountPaise: number, orderId: string, authorization: string) {
+async function refundPayment(paymentId: string, amountPaise: number, idempotencyKey: string, reason: string, authorization: string) {
   const response = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
     method: "POST",
     headers: {
       Authorization: authorization,
       "Content-Type": "application/json",
-      "X-Refund-Idempotency": `eventease-${orderId}`,
+      "X-Refund-Idempotency": idempotencyKey,
     },
-    body: JSON.stringify({ amount: amountPaise, notes: { reason: "Event tickets were no longer available" } }),
+    body: JSON.stringify({ amount: amountPaise, notes: { reason } }),
   });
   if (!response.ok) throw new Error(`Razorpay refund returned ${response.status}.`);
+}
+
+export async function refundCapturedBooking(paymentId: string, amountPaise: number, bookingId: string) {
+  const credentials = razorpayCredentials();
+  if (!credentials) throw new Error("Payment refunds are not configured.");
+  if (!Number.isSafeInteger(amountPaise) || amountPaise < 100) throw new Error("The booking refund amount is invalid.");
+  await refundPayment(
+    paymentId,
+    amountPaise,
+    `eventease-cancel-${bookingId}`,
+    "Customer cancelled event booking",
+    razorpayAuthorization(credentials.keyId, credentials.keySecret),
+  );
 }
 
 export async function finalizeCapturedPayment(orderId: string, paymentId: string) {
@@ -121,7 +134,7 @@ export async function finalizeCapturedPayment(orderId: string, paymentId: string
     if (alreadyRefunded) return { refunded: true as const };
     await PaymentOrder.updateOne({ razorpayOrderId: orderId, status: "pending" }, { $set: { status: "refund_pending", paymentId } });
     try {
-      await refundPayment(paymentId, amountPaise, orderId, razorpayAuthorization(credentials.keyId, credentials.keySecret));
+      await refundPayment(paymentId, amountPaise, `eventease-${orderId}`, "Event tickets were no longer available", razorpayAuthorization(credentials.keyId, credentials.keySecret));
       await PaymentOrder.updateOne({ razorpayOrderId: orderId, status: "refund_pending" }, { $set: { status: "refunded" } });
     } catch (error) {
       console.error("Razorpay refund needs reconciliation.", error instanceof Error ? error.message : "Unknown refund error.");
