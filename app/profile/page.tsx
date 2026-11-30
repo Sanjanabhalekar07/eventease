@@ -36,10 +36,10 @@ async function ProfileContent() {
       <div className="profile-overview">
         <div className="profile-heading">
           {user.avatarUrl ? <img className="profile-avatar" src={user.avatarUrl} alt={`${user.name} avatar`} /> : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{user.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>}
-          <div className="profile-identity"><span className="profile-member-label">EVENTEASE MEMBER</span><strong>{user.name}</strong><p className="profile-email">{user.email}</p></div>
+          <div className="profile-identity"><div className="profile-member-label">EVENTEASE MEMBER</div><strong>{user.name}</strong><p className="profile-email">{user.email}</p></div>
           <span className="profile-sparkle" aria-hidden="true">✳</span>
         </div>
-        <div className="profile-stats"><div><span>CONFIRMED BOOKINGS</span><strong>{confirmedBookings.length}</strong></div><div><span>TICKETS SAVED</span><strong>{ticketsBooked}</strong></div><div><span>ACTIVE WAITLISTS</span><strong>{waitlistEntries.length}</strong></div></div>
+        <div className="profile-stats"><div><div className="profile-stat-label">CONFIRMED BOOKINGS</div><strong>{confirmedBookings.length}</strong></div><div><div className="profile-stat-label">TICKETS SAVED</div><strong>{ticketsBooked}</strong></div><div><div className="profile-stat-label">ACTIVE WAITLISTS</div><strong>{waitlistEntries.length}</strong></div></div>
       </div>
       <ProfileSettingsForm name={user.name} email={user.email} avatarUrl={user.avatarUrl} />
       <ProfileWaitlist entries={waitlistEntries} />

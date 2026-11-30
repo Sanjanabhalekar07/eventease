@@ -34,6 +34,7 @@ async function BookingContent({ params }: PageProps<"/bookings/[id]">) {
     <SiteHeader user={user} />
     <section className="page-wrap booking-detail">
       <div className="booking-page-intro"><p className="eyebrow section-eyebrow">YOUR EVENTEASE · BOOKING DETAILS</p><h1>Your plan is <span>{booking.status === "confirmed" ? "all set." : "updated."}</span></h1><p>{booking.status === "confirmed" ? "Your ticket is ready. Keep this page handy when it’s time to go." : "This booking has been cancelled and the tickets released."}</p></div>
+      <div className="booking-layout">
       <article className={`booking-confirmation booking-card-${booking.status}`}>
         <div className="booking-card-topline"><span className={`status-pill status-${booking.status}`}>{booking.status}</span><span className="booking-card-mark" aria-hidden="true">{booking.status === "confirmed" ? "✳" : "↺"}</span></div>
         <h2>{booking.status === "confirmed" ? "You’re on the list." : "Booking cancelled."}</h2>
@@ -49,6 +50,11 @@ async function BookingContent({ params }: PageProps<"/bookings/[id]">) {
         {booking.status === "cancelled" && booking.refundStatus === "submitted" && ownerId === user.id && <p className="cancel-closed">Your payment refund has been submitted to Razorpay.</p>}
         <div className="booking-card-actions"><Link className="button button-dark" href="/events">Find another event <span aria-hidden="true">↗</span></Link><Link className="booking-profile-link" href="/profile">Back to profile</Link></div>
       </article>
+      <aside className="booking-aside">
+        <div className="booking-poster"><span className="poster-orbit poster-orbit-one"/><span className="poster-orbit poster-orbit-two"/><div className="poster-topline"><span>EVENTEASE</span><span>YOUR TICKET</span></div><span className="poster-symbol" aria-hidden="true">✳</span><div className="poster-copy"><span>{booking.status === "confirmed" ? "A GOOD PLAN AHEAD" : "BOOKING UPDATE"}</span><h2>{event.title}</h2><p>{formatEventDate(event.date)}{event.time ? ` · ${event.time}` : ""}</p></div><div className="poster-bottom"><span>{event.location}</span><span>NO. {booking.bookingCode.slice(-4)}</span></div></div>
+        <div className="booking-aside-note"><span className="aside-note-icon" aria-hidden="true">{booking.status === "confirmed" ? "✦" : "↺"}</span><div><h3>{booking.status === "confirmed" ? "Before you go" : "Need another plan?"}</h3><p>{booking.status === "confirmed" ? "Keep your QR code and booking reference ready to make entry quick and easy." : "Browse upcoming events and find something new to look forward to."}</p></div>{booking.status === "cancelled" && <Link href="/events">Browse events ↗</Link>}</div>
+      </aside>
+      </div>
     </section>
     <SiteFooter />
   </main>;
