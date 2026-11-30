@@ -35,7 +35,7 @@ async function ProfileContent() {
       <div className="profile-welcome"><p className="eyebrow section-eyebrow">YOUR EVENTEASE</p><h1>Good to see you, <span>{user.name.split(" ")[0]}.</span></h1><p>All your plans, tickets, and account details in one place.</p></div>
       <div className="profile-overview">
         <div className="profile-heading">
-          {user.avatarUrl ? <img className="profile-avatar" src={user.avatarUrl} alt={`${user.name} avatar`} /> : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{user.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>}
+          {user.avatarUrl ? <img className="profile-avatar" src={user.avatarUrl} alt={`${user.name} avatar`} /> : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{user.name.split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase()}</span>}
           <div className="profile-identity"><div className="profile-member-label">EVENTEASE MEMBER</div><strong>{user.name}</strong><p className="profile-email">{user.email}</p></div>
           <span className="profile-sparkle" aria-hidden="true">✳</span>
         </div>

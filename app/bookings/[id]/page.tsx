@@ -15,7 +15,7 @@ export default function BookingDetailsPage({ params }: PageProps<"/bookings/[id]
   return <Suspense fallback={<main className="page-wrap loading-panel">Loading booking…</main>}><BookingContent params={params} /></Suspense>;
 }
 
-async function BookingContent({ params }: PageProps<"/bookings/[id]">) {
+async function BookingContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/auth/login");

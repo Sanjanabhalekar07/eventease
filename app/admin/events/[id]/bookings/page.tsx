@@ -12,7 +12,7 @@ export default function EventBookingsPage({ params }: PageProps<"/admin/events/[
   return <Suspense fallback={<main className="page-wrap loading-panel">Loading event bookings...</main>}><EventBookings params={params} /></Suspense>;
 }
 
-async function EventBookings({ params }: PageProps<"/admin/events/[id]/bookings">) {
+async function EventBookings({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   await connectToDatabase();

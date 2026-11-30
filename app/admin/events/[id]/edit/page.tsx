@@ -9,7 +9,7 @@ export default function EditEventPage({ params }: PageProps<"/admin/events/[id]/
   return <Suspense fallback={<main className="page-wrap loading-panel">Loading event...</main>}><EditEventContent params={params} /></Suspense>;
 }
 
-async function EditEventContent({ params }: PageProps<"/admin/events/[id]/edit">) {
+async function EditEventContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const categories = await getEventCategories();
   const event = await getEventById(id);

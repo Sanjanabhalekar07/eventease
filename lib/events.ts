@@ -9,7 +9,6 @@ export type EventItem = {
   palette: string;
   icon: string;
   featured?: boolean;
-  time?: string;
   timeValue?: string;
   description?: string;
   imageUrl?: string;
