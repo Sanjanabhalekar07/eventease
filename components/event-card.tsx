@@ -14,6 +14,9 @@ export function EventCard({ event }: { event: EventItem }) {
         <div className="event-card-top"><span>{formatEventDate(event.date)}</span><span className="event-price">From {formatPrice(event.price)}</span></div>
         <h3><Link href={`/events/${event.id}`}>{event.title}</Link></h3>
         <p className="event-location"><span aria-hidden="true">⌖</span> {event.location}{event.availableSeats !== undefined && <span className="event-availability">{event.availableSeats} left</span>}</p>
+        <Link className="event-book-link" href={`/events/${event.id}`} aria-label={`${event.availableSeats === 0 ? "Join the waitlist for" : "Book tickets for"} ${event.title}`}>
+          {event.availableSeats === 0 ? "Join waitlist" : "Book tickets"}<span aria-hidden="true">↗</span>
+        </Link>
       </div>
     </article>
   );

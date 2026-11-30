@@ -26,53 +26,58 @@ export async function bookTicketsAction(_previous: BookingActionState, formData:
   if (!Number.isInteger(tickets) || tickets < 1 || tickets > 8) return { error: "Choose between 1 and 8 tickets." };
 
   await connectToDatabase();
-  const session = await mongoose.startSession();
-  const result: { bookingId: string; confirmation?: { eventTitle: string; eventDate: Date; location: string; totalPrice: number; bookingCode: string } } = { bookingId: "" };
-  try {
-    await session.withTransaction(async () => {
-      const event = await Event.findOneAndUpdate(
-        { _id: eventId, date: { $gt: new Date() }, availableSeats: { $gte: tickets } },
-        { $inc: { availableSeats: -tickets } },
-        { new: true, session },
-      );
-      if (!event) {
-        const exists = await Event.exists({ _id: eventId }).session(session);
-        if (!exists) throw new BookingRuleError("This event is no longer available.");
-        const current = await Event.findById(eventId).session(session).select("date availableSeats");
-        if (!current || current.date <= new Date()) throw new BookingRuleError("Ticket sales for this event have closed.");
-        throw new BookingRuleError(`Only ${current.availableSeats} tickets are available right now.`);
-      }
-      if (event.price > 0) throw new BookingRuleError("Paid tickets must be completed through online checkout.");
-      const bookingCode = randomBytes(6).toString("hex").toUpperCase();
-      const [booking] = await Booking.create([{
-        eventId: event._id, userId: user.id, tickets, totalPrice: event.price * tickets,
-        bookingCode, status: "confirmed",
-      }], { session });
-      await WaitlistEntry.updateOne({ eventId: event._id, userId: user.id, status: "waiting" }, { $set: { status: "left" } }, { session });
-      result.bookingId = String(booking._id);
-      result.confirmation = { eventTitle: event.title, eventDate: event.date, location: event.location, totalPrice: booking.totalPrice, bookingCode };
-    });
-  } catch (error) {
-    if (error instanceof BookingRuleError) return { error: error.message };
-    if (error && typeof error === "object" && "code" in error && error.code === 11000) return { error: "Please try booking again." };
-    throw error;
-  } finally {
-    await session.endSession();
+  const event = await Event.findOneAndUpdate(
+    { _id: eventId, date: { $gt: new Date() }, availableSeats: { $gte: tickets }, price: 0 },
+    { $inc: { availableSeats: -tickets } },
+    { new: true },
+  );
+  if (!event) {
+    const current = await Event.findById(eventId).select("date availableSeats price");
+    if (!current) return { error: "This event is no longer available." };
+    if (current.date <= new Date()) return { error: "Ticket sales for this event have closed." };
+    if (current.price > 0) return { error: "Paid tickets must be completed through online checkout." };
+    return { error: `Only ${current.availableSeats} tickets are available right now.` };
   }
 
-  if (result.confirmation) {
+  const bookingCode = randomBytes(6).toString("hex").toUpperCase();
+  let booking;
+  try {
+    booking = await Booking.create({
+      eventId: event._id, userId: user.id, tickets, totalPrice: event.price * tickets,
+      bookingCode, status: "confirmed",
+    });
+  } catch (error) {
+    // Seat reservation is atomic, so it works on standalone MongoDB as well as replica sets.
+    // Restore the seats if the booking record could not be saved.
     try {
-      await sendBookingConfirmationEmail({
-        to: user.email, name: user.name, eventTitle: result.confirmation.eventTitle,
-        eventDate: result.confirmation.eventDate.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }),
-        location: result.confirmation.location, tickets, totalPrice: formatPrice(result.confirmation.totalPrice), bookingCode: result.confirmation.bookingCode,
-      });
-    } catch {
-      console.error("Booking confirmation email could not be delivered.");
+      await Event.updateOne(
+        { _id: event._id, availableSeats: { $lte: event.totalSeats - tickets } },
+        { $inc: { availableSeats: tickets } },
+      );
+    } catch (rollbackError) {
+      console.error("Could not restore seats after a failed booking write.", rollbackError instanceof Error ? rollbackError.message : "Unknown error.");
     }
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) return { error: "Please try booking again." };
+    throw error;
+  }
+  try {
+    await WaitlistEntry.updateOne({ eventId: event._id, userId: user.id, status: "waiting" }, { $set: { status: "left" } });
+  } catch {
+    console.error("Could not clear the user's waitlist entry after booking.");
+  }
+  const confirmation = { eventTitle: event.title, eventDate: event.date, location: event.location, totalPrice: booking.totalPrice, bookingCode };
+
+  try {
+    await sendBookingConfirmationEmail({
+      to: user.email, name: user.name, eventTitle: confirmation.eventTitle,
+      eventDate: confirmation.eventDate.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }),
+      location: confirmation.location, tickets, totalPrice: formatPrice(confirmation.totalPrice), bookingCode: confirmation.bookingCode,
+    });
+  } catch {
+    console.error("Booking confirmation email could not be delivered.");
   }
   revalidatePath("/profile"); revalidatePath("/events"); revalidatePath(`/events/${eventId}`); revalidatePath("/admin/events");
-  redirect(`/bookings/${result.bookingId}`);
+  redirect(`/bookings/${booking._id}`);
 }
 
 export async function cancelBookingAction(_previous: BookingActionState, formData: FormData): Promise<BookingActionState> {
