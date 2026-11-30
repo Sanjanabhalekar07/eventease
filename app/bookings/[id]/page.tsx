@@ -9,6 +9,7 @@ import Booking from "@/models/Booking";
 import { CancelBookingButton } from "@/components/cancel-booking-button";
 import { BookingQr } from "@/components/booking-qr";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function BookingDetailsPage({ params }: PageProps<"/bookings/[id]">) {
   return <Suspense fallback={<main className="page-wrap loading-panel">Loading booking…</main>}><BookingContent params={params} /></Suspense>;
@@ -29,5 +30,26 @@ async function BookingContent({ params }: PageProps<"/bookings/[id]">) {
   if (!event) notFound();
   const canCancel = booking.status === "confirmed" && Date.now() < event.date.getTime() - (event.cancellationCutoffHours ?? 24) * 60 * 60 * 1000 && ownerId === user.id;
   const refundPending = booking.status === "cancelled" && booking.refundStatus === "pending" && ownerId === user.id;
-  return <main className="events-page"><SiteHeader user={user} /><section className="page-wrap booking-detail"><p className="eyebrow section-eyebrow">BOOKING DETAILS</p><div className="booking-confirmation"><span className={`status-pill status-${booking.status}`}>{booking.status}</span><h1>{booking.status === "confirmed" ? "You’re all set." : "Booking cancelled."}</h1><p>{booking.status === "confirmed" ? "Your spot is saved. Keep this booking code handy." : "This booking has been cancelled and the tickets released."}</p><div className="booking-code"><span>BOOKING CODE</span><strong>{booking.bookingCode}</strong></div>{booking.status === "confirmed" && <BookingQr bookingCode={booking.bookingCode} />}<div className="booking-receipt"><div><span>Event</span><strong>{event.title}</strong></div><div><span>When</span><strong>{formatEventDate(event.date)}{event.time ? ` · ${event.time}` : ""}</strong></div><div><span>Where</span><strong>{event.location}</strong></div><div><span>Tickets</span><strong>{booking.tickets}</strong></div><div><span>Total</span><strong>{formatPrice(booking.totalPrice)}</strong></div></div>{canCancel && <div className="booking-cancel"><p>You can cancel until {event.cancellationCutoffHours ?? 24} hours before the event. Paid bookings are refunded to the original payment method.</p><CancelBookingButton bookingId={String(booking._id)} /></div>}{booking.status === "confirmed" && !canCancel && ownerId === user.id && <p className="cancel-closed">The cancellation window for this event has closed.</p>}{refundPending && <div className="booking-cancel"><p>The tickets are released. Your refund is still pending; retry if it has not updated.</p><CancelBookingButton bookingId={String(booking._id)} retryRefund /></div>}{booking.status === "cancelled" && booking.refundStatus === "submitted" && ownerId === user.id && <p className="cancel-closed">Your payment refund has been submitted to Razorpay.</p>}<Link className="button button-outline booking-back" href="/events">Find another event <span aria-hidden="true">↗</span></Link></div></section></main>;
+  return <main className="events-page account-page-shell">
+    <SiteHeader user={user} />
+    <section className="page-wrap booking-detail">
+      <div className="booking-page-intro"><p className="eyebrow section-eyebrow">YOUR EVENTEASE · BOOKING DETAILS</p><h1>Your plan is <span>{booking.status === "confirmed" ? "all set." : "updated."}</span></h1><p>{booking.status === "confirmed" ? "Your ticket is ready. Keep this page handy when it’s time to go." : "This booking has been cancelled and the tickets released."}</p></div>
+      <article className={`booking-confirmation booking-card-${booking.status}`}>
+        <div className="booking-card-topline"><span className={`status-pill status-${booking.status}`}>{booking.status}</span><span className="booking-card-mark" aria-hidden="true">{booking.status === "confirmed" ? "✳" : "↺"}</span></div>
+        <h2>{booking.status === "confirmed" ? "You’re on the list." : "Booking cancelled."}</h2>
+        <p className="booking-card-description">{booking.status === "confirmed" ? "Show your QR ticket at the door. We’ll see you there." : "Your booking is cancelled. The ticket quantity has been released."}</p>
+        <div className="booking-ticket">
+          <div className="booking-ticket-details"><span className="booking-ticket-label">YOUR EVENT</span><h3>{event.title}</h3><p>{formatEventDate(event.date)}{event.time ? ` · ${event.time}` : ""}</p><p>{event.location}</p><div className="booking-code"><span>BOOKING CODE</span><strong>{booking.bookingCode}</strong></div></div>
+          {booking.status === "confirmed" && <BookingQr bookingCode={booking.bookingCode} />}
+        </div>
+        <div className="booking-receipt"><div><span>Tickets</span><strong>{booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}</strong></div><div><span>Total paid</span><strong>{formatPrice(booking.totalPrice)}</strong></div><div><span>Booking status</span><strong className="receipt-status">{booking.status}</strong></div></div>
+        {canCancel && <div className="booking-cancel"><p>You can cancel until {event.cancellationCutoffHours ?? 24} hours before the event. Paid bookings are refunded to the original payment method.</p><CancelBookingButton bookingId={String(booking._id)} /></div>}
+        {booking.status === "confirmed" && !canCancel && ownerId === user.id && <p className="cancel-closed">The cancellation window for this event has closed.</p>}
+        {refundPending && <div className="booking-cancel"><p>The tickets are released. Your refund is still pending; retry if it has not updated.</p><CancelBookingButton bookingId={String(booking._id)} retryRefund /></div>}
+        {booking.status === "cancelled" && booking.refundStatus === "submitted" && ownerId === user.id && <p className="cancel-closed">Your payment refund has been submitted to Razorpay.</p>}
+        <div className="booking-card-actions"><Link className="button button-dark" href="/events">Find another event <span aria-hidden="true">↗</span></Link><Link className="booking-profile-link" href="/profile">Back to profile</Link></div>
+      </article>
+    </section>
+    <SiteFooter />
+  </main>;
 }
